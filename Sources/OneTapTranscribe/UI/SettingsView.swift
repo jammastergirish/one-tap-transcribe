@@ -1,4 +1,5 @@
 import SwiftUI
+import Speech
 import GraphiteEmber
 
 enum SettingsTab: String, CaseIterable, Identifiable {
@@ -174,6 +175,13 @@ private struct GeneralTab: View {
 // MARK: - Speech-to-Text
 
 private struct SpeechTab: View {
+    @State private var automaticLabel = "Automatic"
+    @State private var dictationLocales: [String] = []
+
+    private func languageName(_ id: String) -> String {
+        Locale.current.localizedString(forIdentifier: id) ?? id
+    }
+
     @EnvironmentObject var store: SettingsStore
     private let lw: CGFloat = 190
 
@@ -206,6 +214,33 @@ private struct SpeechTab: View {
                     }
                 }
 
+            case .appleDictation:
+                FormRow(label: "Language", labelWidth: lw) {
+                    Picker("", selection: $store.settings.dictationLocale) {
+                        Text(automaticLabel).tag(nil as String?)
+                        if let saved = store.settings.dictationLocale, !dictationLocales.contains(saved) {
+                            Text("Unavailable (\(saved))").tag(Optional(saved))
+                        }
+                        ForEach(dictationLocales, id: \.self) { id in
+                            Text("\(languageName(id)) (\(id))").tag(Optional(id))
+                        }
+                    }
+                    .labelsHidden().frame(maxWidth: 320)
+                    .task {
+                        let supported = await DictationTranscriber.supportedLocales
+                        dictationLocales = supported
+                            .map { $0.identifier(.bcp47) }
+                            .sorted { languageName($0).localizedStandardCompare(languageName($1)) == .orderedAscending }
+                        if let locale = await DictationTranscriber.preferredLocale(
+                            supported: supported, installed: DictationTranscriber.installedLocales
+                        ) {
+                            automaticLabel = "Automatic (\(languageName(locale.identifier)))"
+                        }
+                    }
+                }
+                FormRow(label: "", labelWidth: lw) {
+                    fieldDescription("Apple Dictation transcribes on device after you release the key. The language model downloads on first use.")
+                }
             case .appleSpeech:
                 FormRow(label: "Locale", labelWidth: lw) {
                     MonoTextField(placeholder: "en-US", text: $store.settings.appleSpeechLocale)
