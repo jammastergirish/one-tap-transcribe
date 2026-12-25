@@ -402,7 +402,7 @@ final class AppState: ObservableObject {
     }
 
     private static func sttSignature(_ s: AppSettings) -> String {
-        "\(s.sttEngine.rawValue)|\(s.whisperModel.rawValue)|\(s.whisperLanguage)|\(s.appleSpeechLocale)"
+        "\(s.sttEngine.rawValue)|\(s.whisperModel.rawValue)|\(s.whisperLanguage)|\(s.appleSpeechLocale)|\(s.dictationLocale ?? "automatic")"
     }
 
     private static func cleanupSignature(_ s: AppSettings) -> String {

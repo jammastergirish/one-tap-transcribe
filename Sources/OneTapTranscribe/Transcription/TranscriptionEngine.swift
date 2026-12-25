@@ -1,4 +1,5 @@
 import Foundation
+import Speech
 
 /// A mono audio clip handed to a transcription engine.
 struct AudioClip {
@@ -65,7 +66,13 @@ enum TranscriptionEngineFactory {
             return WhisperKitEngine(model: settings.whisperModel,
                                     language: lang == "auto" ? nil : lang)
         case .appleSpeech:
-            return AppleSpeechEngine(localeIdentifier: settings.appleSpeechLocale)
+            return AppleSpeechEngine(localeIdentifier: settings.appleSpeechLocale, text: \.text) {
+                SpeechTranscriber(locale: $0, transcriptionOptions: [], reportingOptions: [], attributeOptions: [])
+            }
+        case .appleDictation:
+            return AppleSpeechEngine(localeIdentifier: settings.dictationLocale, text: \.text) {
+                DictationTranscriber(locale: $0, preset: .longDictation)
+            }
         }
     }
 }

@@ -6,7 +6,7 @@ Wispr Flow, but every model runs on your Mac. Nothing leaves the machine.
 
 - 🔒 **Fully on-device** — no accounts, no API keys, no network at inference.
 - ⌨️ **Push-to-talk** — hold a modifier key, speak, release. Text pastes where your cursor is.
-- 🧠 **Pluggable speech-to-text** — WhisperKit (OpenAI Whisper via Core ML) or Apple's built-in `SpeechTranscriber`.
+- 🧠 **Pluggable speech-to-text** — WhisperKit (OpenAI Whisper via Core ML) or Apple's built-in `SpeechTranscriber` and `DictationTranscriber`.
 - ✨ **Optional local cleanup** — tidy filler words / punctuation with Apple Foundation Models, Ollama, or any OpenAI-compatible server (MLX, LM Studio, llama.cpp). Fully editable prompt.
 - 🌊 **Live overlay** — a floating waveform that shows partial text as you speak, then "Transcribing…".
 - 🎛️ Everything configurable: trigger key, models, endpoints, prompts, appearance.
@@ -43,7 +43,12 @@ Open from the menu-bar icon or main window → **Settings…**
 
 - **General** — appearance (System/Light/Dark), push-to-talk key (Fn / Right-⌘ /
   Right-⌥ / Right-⌃), paste-vs-type, sounds, recording overlay + live text, menu-bar-only.
-- **Speech-to-Text** — engine (WhisperKit or Apple), model, language, streaming.
+- **Speech-to-Text** — choose WhisperKit (default), Apple SpeechTranscriber, or Apple DictationTranscriber.
+  DictationTranscriber supports additional languages on some Macs. Its **Automatic**
+  setting follows your macOS preferred languages in order. If none match, it prefers
+  an installed model, then the first supported locale by identifier. You can also
+  select a language explicitly. Apple downloads missing language assets on first use.
+  Both Apple engines transcribe on release. Live streaming is available with WhisperKit.
 - **Cleanup** — engine + endpoint/model, with a **Detect** button that lists the
   models installed on your machine. A warning shows if the chosen engine can't run.
 - **Prompts** — edit the cleanup system prompt + user template (`{{text}}` = the transcript).
@@ -90,7 +95,7 @@ protocol and be added to a factory.
 Audio is captured, transcribed, and cleaned up entirely on your Mac. There are no
 analytics, no accounts, and no network calls at inference time. The only network
 use is the one-time Whisper model download from Hugging Face (skip it by using the
-built-in Apple engine), and any local cleanup server *you* configure.
+built-in Apple engines), and any local cleanup server *you* configure.
 
 ## Publishing (for maintainers)
 

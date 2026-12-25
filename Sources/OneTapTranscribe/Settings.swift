@@ -6,10 +6,12 @@ import Combine
 enum STTEngineKind: String, Codable, CaseIterable, Identifiable {
     case whisperKit
     case appleSpeech
+    case appleDictation
     var id: String { rawValue }
     var displayName: String {
         switch self {
         case .whisperKit:  return "WhisperKit (OpenAI Whisper, local)"
+        case .appleDictation: return "Apple DictationTranscriber (built-in)"
         case .appleSpeech: return "Apple SpeechTranscriber (built-in)"
         }
     }
@@ -133,6 +135,7 @@ struct AppSettings: Codable, Equatable {
     var whisperLanguage: String = "en"
     /// Transcribe while speaking (WhisperKit only) so release→text is near-instant.
     var streaming: Bool = true
+    var dictationLocale: String? = nil  // nil follows macOS language preferences
     var appleSpeechLocale: String = "en-US"
 
     var cleanup: CleanupKind = .appleFoundation
@@ -181,6 +184,7 @@ extension AppSettings {
         if let v = try? c.decode(WhisperModel.self, forKey: .whisperModel) { s.whisperModel = v }
         if let v = try? c.decode(String.self, forKey: .whisperLanguage) { s.whisperLanguage = v }
         if let v = try? c.decode(Bool.self, forKey: .streaming) { s.streaming = v }
+        if let v = try? c.decode(String.self, forKey: .dictationLocale) { s.dictationLocale = v }
         if let v = try? c.decode(String.self, forKey: .appleSpeechLocale) { s.appleSpeechLocale = v }
         if let v = try? c.decode(CleanupKind.self, forKey: .cleanup) { s.cleanup = v }
         if let v = try? c.decode(String.self, forKey: .ollamaEndpoint) { s.ollamaEndpoint = v }
